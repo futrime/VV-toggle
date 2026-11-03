@@ -14,7 +14,7 @@ option_end()
 if get_config("target_type") == "server" then
     raise("Vibrant Toggle requires --target_type=client")
 end
-add_requires("levilamina 26.51.6", {configs = {target_type = "client"}})
+add_requires("levilamina 26.60.0", {configs = {target_type = "client"}})
 
 add_requires("levibuildscript")
 
@@ -23,9 +23,9 @@ if not has_config("vs_runtime") then
 end
 
 target("vibrant-toggle")
-    set_version("1.2.0")
+    set_version("1.2.1")
     add_rules("@levibuildscript/linkrule")
-    add_rules("@levibuildscript/modpacker", {modVersion = "1.2.0"})
+    add_rules("@levibuildscript/modpacker", {modVersion = "1.2.1"})
     if is_plat("windows") then
         add_defines("NOMINMAX", "UNICODE")
         set_exceptions("none") -- To avoid conflicts with /EHa.

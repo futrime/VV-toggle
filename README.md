@@ -1,6 +1,6 @@
 # Vibrant Toggle
 
-Client-only C++ mod for LeviLamina .
+Client-only C++ mod for LeviLamina Client 26.60.0.
 
 Press **Y** while playing to toggle Minecraft's Vibrant Visuals. Turning it off restores the Simple/Fancy mode last used by the mod during this session; it defaults to Fancy if you started with Vibrant Visuals enabled.
 

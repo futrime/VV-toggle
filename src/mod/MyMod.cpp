@@ -5,13 +5,10 @@
 #include "ll/api/mod/RegisterHelper.h"
 #include "ll/api/input/KeyRegistry.h"
 #include "ll/api/memory/Hook.h"
-#include "mc/client/gui/screens/UIScene.h"
-#include "mc/client/gui/screens/ScreenView.h"
-#include "mc/client/gui/screens/controllers/HudScreenController.h"
-#include "mc/client/gui/screens/interfaces/ISceneStack.h"
-#include "mc/client/gui/screens/models/MinecraftScreenModel.h"
 #include "mc/client/options/IOptionRegistry.h"
 #include "mc/locale/I18nImpl.h"
+#include "mc/options/option_types/IntOption.h"
+#include "mc/options/option_types/OptionID.h"
 
 
 namespace my_mod {
@@ -54,7 +51,7 @@ MyMod& MyMod::getInstance() {
 }
 
 bool MyMod::load() {
-    getSelf().getLogger().info("Vibrant Toggle loaded (LeviLamina Client 26.51.6).");
+    getSelf().getLogger().info("Vibrant Toggle loaded (LeviLamina Client 26.60.0).");
     // Register before Minecraft builds the default keyboard mappings/input handlers.
     auto& key = ll::input::KeyRegistry::getInstance().getOrCreateKey(
         "toggle_vibrant_visuals_y", {'Y'}, true, ll::mod::NativeMod::current()
@@ -108,33 +105,14 @@ void MyMod::toggleVibrantVisuals(IClientInstance& client) {
         return;
     }
 
-    // The named vanilla HUD is a UIScene backed by a HudScreenController.
-    auto* scene = client.getCurrentSceneStack()->getTopScene();
-    if (!scene || scene->getScreenName() != "hud_screen") {
-        logger.warn("Graphics toggle requires the gameplay HUD.");
-        return;
-    }
-    auto& hud = static_cast<UIScene&>(*scene);
-    if (!hud.mScreenView || !hud.mScreenView->mController) {
-        logger.warn("HUD controller is unavailable.");
-        return;
-    }
-    auto& controller = static_cast<HudScreenController&>(*hud.mScreenView->mController);
-    auto model = controller.mMinecraftScreenModel;
-    if (!model) {
-        logger.warn("HUD screen model is unavailable.");
-        return;
-    }
-
     auto target = current == GraphicsMode::Advanced ? mPreviousVanillaMode : GraphicsMode::Advanced;
-    logger.info("Request via screen model: current={}, target={}",
+    logger.info("Request graphics mode: current={}, target={}",
                 static_cast<int>(current), static_cast<int>(target));
-    // This is a named MCAPI method, rather than a call through the incompletely
-    // described IAdvancedGraphicsOptions vtable. It updates the settings model.
-    model->setGraphicsMode(static_cast<int>(target));
+    auto& graphicsModeOption = static_cast<IntOption&>(*options.get(OptionID::GraphicsMode));
+    graphicsModeOption.set(static_cast<int>(target), true);
     auto actual = options.getGraphicsMode();
     if (actual != target) {
-        logger.warn("Screen-model transition not applied: requested={}, actual={}",
+        logger.warn("Graphics-mode option did not apply: requested={}, actual={}",
                     static_cast<int>(target), static_cast<int>(actual));
         return;
     }
